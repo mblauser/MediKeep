@@ -87,6 +87,11 @@ class Practitioner(Base):
     website = Column(String, nullable=True)
     rating = Column(Float, nullable=True)  # Rating from 0.0 to 5.0
 
+    # Soft-delete/archive flag (registry-entity convention - cf. Patient.is_active,
+    # User.is_active, MedicalSpecialty.is_active). False = former provider: hidden
+    # from active lists and pickers, but historical records keep referencing them.
+    is_active = Column(Boolean, nullable=False, default=True)
+
     # Timestamps
     created_at = Column(DateTime, default=get_utc_now, nullable=False)
     updated_at = Column(

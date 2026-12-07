@@ -57,15 +57,21 @@ def read_practitioners(
     limit: int = Query(default=10000, le=10000),
     specialty_id: Optional[int] = Query(None),
     practice_id: Optional[int] = Query(None),
+    is_active: Optional[bool] = Query(
+        None,
+        description="Filter by archive status: true = active only, false = archived only",
+    ),
     current_user_id: int = Depends(deps.get_current_user_id),
 ) -> Any:
-    """Retrieve practitioners with optional filtering by specialty_id or practice."""
+    """Retrieve practitioners with optional filtering by specialty_id, practice, or is_active status."""
     with handle_database_errors(request=request):
         filters: dict = {}
         if practice_id:
             filters["practice_id"] = practice_id
         if specialty_id:
             filters["specialty_id"] = specialty_id
+        if is_active is not None:
+            filters["is_active"] = is_active
 
         practitioners_list = practitioner.query(
             db,

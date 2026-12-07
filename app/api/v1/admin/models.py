@@ -230,6 +230,7 @@ FIELD_DISPLAY_CONFIG = {
             "practice",
             "phone_number",
             "rating",
+            "is_active",
         ],
         "detail_fields": [
             "id",
@@ -240,6 +241,7 @@ FIELD_DISPLAY_CONFIG = {
             "phone_number",
             "website",
             "rating",
+            "is_active",
         ],
         # NOTE: _resolve_search_field only uses the first entry today, so only
         # "name" is actually searchable. The rest are listed for when the

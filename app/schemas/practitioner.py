@@ -118,6 +118,9 @@ class PractitionerBase(BaseModel):
     email: Optional[str] = None
     website: Optional[str] = None
     rating: Optional[float] = None
+    # Soft-delete/archive flag; defaults True. False = former provider (hidden from
+    # active lists/pickers, still referenced by historical records).
+    is_active: bool = True
 
     @field_validator("name")
     @classmethod
@@ -206,6 +209,7 @@ class PractitionerUpdate(BaseModel):
     email: Optional[str] = None
     website: Optional[str] = None
     rating: Optional[float] = None
+    is_active: Optional[bool] = None  # false = archive, true = restore; omit = no change
 
     @model_validator(mode="before")
     @classmethod

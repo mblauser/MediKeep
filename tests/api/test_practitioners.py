@@ -428,3 +428,95 @@ class TestPractitionerAPI:
         assert full_practitioner is not None
         assert full_practitioner["practice"] == "Full Hospital"
         assert full_practitioner["email"] == "full@test.com"
+
+
+class TestPractitionerIsActive:
+    """Test the is_active soft-delete/archive flag (MK-ISSUE-0009).
+
+    Boolean flag, not a status enum: registry-entity convention (Patient, User,
+    MedicalSpecialty), FHIR Practitioner.active alignment, and it keeps the door
+    open for a future nullable inactive_reason without redundancy.
+    """
+
+    def test_create_practitioner_defaults_to_active(
+        self, authenticated_client: TestClient, default_specialty
+    ):
+        """New practitioners default to is_active=True."""
+        response = authenticated_client.post(
+            "/api/v1/practitioners/",
+            json={"name": "Dr. Default Active", "specialty_id": default_specialty.id},
+        )
+        assert response.status_code == 200
+        assert response.json()["is_active"] is True
+
+    def test_create_practitioner_with_is_active_false(
+        self, authenticated_client: TestClient, default_specialty
+    ):
+        """is_active can be set explicitly at creation."""
+        response = authenticated_client.post(
+            "/api/v1/practitioners/",
+            json={
+                "name": "Dr. Born Archived",
+                "specialty_id": default_specialty.id,
+                "is_active": False,
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["is_active"] is False
+
+    def test_update_practitioner_archive_and_restore(
+        self, authenticated_client: TestClient, default_specialty
+    ):
+        """PUT is_active=false archives; is_active=true restores."""
+        create_response = authenticated_client.post(
+            "/api/v1/practitioners/",
+            json={"name": "Dr. Archive Me", "specialty_id": default_specialty.id},
+        )
+        assert create_response.status_code == 200
+        practitioner_id = create_response.json()["id"]
+
+        archive_response = authenticated_client.put(
+            f"/api/v1/practitioners/{practitioner_id}", json={"is_active": False}
+        )
+        assert archive_response.status_code == 200
+        assert archive_response.json()["is_active"] is False
+
+        restore_response = authenticated_client.put(
+            f"/api/v1/practitioners/{practitioner_id}", json={"is_active": True}
+        )
+        assert restore_response.status_code == 200
+        assert restore_response.json()["is_active"] is True
+
+    def test_list_filter_by_is_active(
+        self, authenticated_client: TestClient, default_specialty
+    ):
+        """?is_active=true/false filters the list; omitting the param returns all."""
+        authenticated_client.post(
+            "/api/v1/practitioners/",
+            json={"name": "Dr. Listed Active", "specialty_id": default_specialty.id},
+        )
+        authenticated_client.post(
+            "/api/v1/practitioners/",
+            json={
+                "name": "Dr. Listed Archived",
+                "specialty_id": default_specialty.id,
+                "is_active": False,
+            },
+        )
+
+        def names(params):
+            r = authenticated_client.get("/api/v1/practitioners/", params=params)
+            assert r.status_code == 200
+            return {p["name"] for p in r.json()}
+
+        active_only = names({"is_active": "true"})
+        assert "Dr. Listed Active" in active_only
+        assert "Dr. Listed Archived" not in active_only
+
+        archived_only = names({"is_active": "false"})
+        assert "Dr. Listed Archived" in archived_only
+        assert "Dr. Listed Active" not in archived_only
+
+        everything = names({})
+        assert "Dr. Listed Active" in everything
+        assert "Dr. Listed Archived" in everything
