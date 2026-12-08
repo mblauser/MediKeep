@@ -142,7 +142,7 @@ def read_encounter(
         encounter_obj = encounter.get_with_relations(
             db=db,
             record_id=encounter_id,
-            relations=["patient", "practitioner", "condition"],
+            relations=["patient", "practitioner", "condition", "practice"],
         )
         handle_not_found(encounter_obj, "Encounter", request)
         verify_patient_ownership(
@@ -152,6 +152,10 @@ def read_encounter(
             db=db,
             current_user=current_user,
         )
+        # Populate practice_name from the eagerly-loaded relationship
+        # (same pattern as the practitioner endpoints)
+        if encounter_obj.practice:
+            encounter_obj.practice_name = encounter_obj.practice.name
 
         log_data_access(
             logger,

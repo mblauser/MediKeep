@@ -149,6 +149,7 @@ class EncounterCreate(EncounterBase):
     patient_id: int
     practitioner_id: Optional[int] = None
     condition_id: Optional[int] = None
+    practice_id: Optional[int] = None
 
     @field_validator("patient_id")
     @classmethod
@@ -168,6 +169,12 @@ class EncounterCreate(EncounterBase):
         """Validate condition ID"""
         return validate_positive_id(v, field_name="Condition ID")
 
+    @field_validator("practice_id")
+    @classmethod
+    def validate_practice_id(cls, v):
+        """Validate practice ID"""
+        return validate_positive_id(v, field_name="Practice ID")
+
     @model_validator(mode="after")
     def validate_reminders_fit_visit_time(self):
         check_offsets_fit_visit_time(self.visit_time, self.reminder_offsets)
@@ -182,6 +189,7 @@ class EncounterUpdate(TaggedEntityUpdateMixin):
     notes: Optional[str] = None
     practitioner_id: Optional[int] = None
     condition_id: Optional[int] = None
+    practice_id: Optional[int] = None
 
     # Enhanced encounter fields (all optional for updates)
     visit_type: Optional[str] = None
@@ -294,6 +302,7 @@ class EncounterResponse(TaggedEntityResponseMixin, read_model(EncounterBase)):
     patient_id: int
     practitioner_id: Optional[int] = None
     condition_id: Optional[int] = None
+    practice_id: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -303,6 +312,7 @@ class EncounterWithRelations(EncounterResponse):
 
     patient_name: Optional[str] = None
     practitioner_name: Optional[str] = None
+    practice_name: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 

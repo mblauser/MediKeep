@@ -8,8 +8,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.crud.patient import patient as patient_crud
+from app.crud.practice import practice as practice_crud
 from app.crud.practitioner import practitioner as practitioner_crud
 from app.schemas.patient import PatientCreate
+from app.schemas.practice import PracticeCreate
 from app.schemas.practitioner import PractitionerCreate
 from tests.utils.user import create_random_user, create_user_token_headers
 
@@ -736,3 +738,114 @@ class TestEncounterAPI:
         # If API doesn't validate: 200 (creates encounter with foreign practitioner)
         # TODO: API does not currently validate practitioner-patient relationship
         assert response.status_code in [200, 400, 403, 404, 422]
+
+
+class TestEncounterPracticeLink:
+    """Tests for the encounter -> practice link (practice_id).
+
+    MK-ISSUE-0053: an encounter records WHICH practice/office the visit
+    happened at, independently of the practitioner record.
+    """
+
+    @pytest.fixture
+    def test_practice(self, db_session: Session):
+        """Create a test practice for encounter linking."""
+        practice_data = PracticeCreate(
+            name="Meadows Eye Physicians & Surgeons",
+            phone_number="+1.702.358.0472",
+        )
+        return practice_crud.create(db_session, obj_in=practice_data)
+
+    @pytest.fixture
+    def sample_encounter_data(self, user_with_patient):
+        """Sample encounter data for testing."""
+        return {
+            "reason": "Annual checkup",
+            "date": str(date.today() - timedelta(days=7)),
+            "visit_type": "routine",
+            "location": "Primary Care Clinic",
+            "patient_id": user_with_patient["patient"].id,
+        }
+
+    def _create(self, client, headers, sample_encounter_data, **extra):
+        response = client.post(
+            "/api/v1/encounters/",
+            json={**sample_encounter_data, **extra},
+            headers=headers,
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def test_create_encounter_with_practice(
+        self, client, user_with_patient, authenticated_headers,
+        sample_encounter_data, test_practice,
+    ):
+        """An encounter can carry a practice_id at creation."""
+        data = self._create(
+            client, authenticated_headers, sample_encounter_data,
+            practice_id=test_practice.id,
+        )
+        assert data["practice_id"] == test_practice.id
+
+    def test_create_encounter_without_practice(
+        self, client, user_with_patient, authenticated_headers,
+        sample_encounter_data,
+    ):
+        """practice_id is optional — encounters without one still work."""
+        data = self._create(client, authenticated_headers, sample_encounter_data)
+        assert data.get("practice_id") is None
+
+    def test_create_encounter_invalid_practice_id(
+        self, client, user_with_patient, authenticated_headers,
+        sample_encounter_data,
+    ):
+        """A non-positive practice_id is rejected with 422."""
+        response = client.post(
+            "/api/v1/encounters/",
+            json={**sample_encounter_data, "practice_id": 0},
+            headers=authenticated_headers,
+        )
+        assert response.status_code == 422
+
+    def test_get_encounter_returns_practice_name(
+        self, client, user_with_patient, authenticated_headers,
+        sample_encounter_data, test_practice,
+    ):
+        """The detail endpoint resolves practice_name from the practice."""
+        data = self._create(
+            client, authenticated_headers, sample_encounter_data,
+            practice_id=test_practice.id,
+        )
+        response = client.get(
+            f"/api/v1/encounters/{data['id']}", headers=authenticated_headers
+        )
+        assert response.status_code == 200
+        detail = response.json()
+        assert detail["practice_id"] == test_practice.id
+        assert detail["practice_name"] == "Meadows Eye Physicians & Surgeons"
+
+    def test_get_encounter_practice_name_null_without_practice(
+        self, client, user_with_patient, authenticated_headers,
+        sample_encounter_data,
+    ):
+        """practice_name is None (not an error) when no practice is set."""
+        data = self._create(client, authenticated_headers, sample_encounter_data)
+        response = client.get(
+            f"/api/v1/encounters/{data['id']}", headers=authenticated_headers
+        )
+        assert response.status_code == 200
+        assert response.json()["practice_name"] is None
+
+    def test_update_encounter_practice(
+        self, client, user_with_patient, authenticated_headers,
+        sample_encounter_data, test_practice,
+    ):
+        """practice_id can be set/changed via partial update."""
+        data = self._create(client, authenticated_headers, sample_encounter_data)
+        response = client.put(
+            f"/api/v1/encounters/{data['id']}",
+            json={"practice_id": test_practice.id},
+            headers=authenticated_headers,
+        )
+        assert response.status_code == 200
+        assert response.json()["practice_id"] == test_practice.id

@@ -126,6 +126,7 @@ class Encounter(Base):
     patient_id = Column(Integer, ForeignKey("patients.id"))
     practitioner_id = Column(Integer, ForeignKey("practitioners.id"))
     condition_id = Column(Integer, ForeignKey("conditions.id"), nullable=True)
+    practice_id = Column(Integer, ForeignKey("practices.id"), nullable=True)
 
     # Basic encounter information
     reason = Column(String, nullable=False)  # Reason for the encounter
@@ -179,6 +180,7 @@ class Encounter(Base):
     patient = orm_relationship("Patient", back_populates="encounters")
     practitioner = orm_relationship("Practitioner", back_populates="encounters")
     condition = orm_relationship("Condition")
+    practice = orm_relationship("Practice")
 
     # Many-to-Many relationship with treatments through junction table
     treatment_relationships = orm_relationship(
@@ -223,6 +225,7 @@ class Encounter(Base):
     # Indexes for performance
     __table_args__ = (
         Index("idx_encounters_patient_id", "patient_id"),
+        Index("idx_encounters_practice_id", "practice_id"),
         Index("idx_encounters_reminder_enabled_date", "reminder_enabled", "date"),
     )
 
