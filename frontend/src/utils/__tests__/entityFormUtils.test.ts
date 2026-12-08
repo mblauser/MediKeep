@@ -268,6 +268,7 @@ describe('visitFormUtils', () => {
       notes: null,
       practitioner_id: 5,
       condition_id: 12,
+      practice_id: null,
       visit_type: null,
       chief_complaint: null,
       diagnosis: null,
