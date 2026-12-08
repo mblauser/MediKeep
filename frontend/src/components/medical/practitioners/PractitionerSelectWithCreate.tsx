@@ -14,6 +14,7 @@ interface Practitioner {
   id: number;
   name: string;
   specialty?: string | null;
+  practice_id?: number | null;
 }
 
 interface Props {

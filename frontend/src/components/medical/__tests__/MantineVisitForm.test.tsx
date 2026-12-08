@@ -334,3 +334,75 @@ describe('MantineVisitForm - start time and reminders', () => {
     ).not.toBeChecked();
   });
 });
+
+
+describe('MantineVisitForm — practice default from selected provider', () => {
+  const practitionersWithPractice = [
+    { id: 1, name: 'Dr. Smith', specialty: 'General Practice', practice_id: 20 },
+    { id: 2, name: 'Dr. Jones', specialty: 'Internal Medicine' },
+  ];
+
+  const selectPractitioner = (value: string) => {
+    const container = screen.getByTestId('practitioner-select-with-create');
+    const select = container.querySelector('select') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value } });
+  };
+
+  test('defaults practice_id from the selected practitioner when unset', () => {
+    const onInputChange = vi.fn();
+    render(
+      <MantineVisitForm
+        {...defaultProps}
+        practitioners={practitionersWithPractice}
+        onInputChange={onInputChange}
+      />
+    );
+    selectPractitioner('1');
+    expect(onInputChange).toHaveBeenCalledWith({
+      target: { name: 'practitioner_id', value: '1' },
+    });
+    expect(onInputChange).toHaveBeenCalledWith({
+      target: { name: 'practice_id', value: '20' },
+    });
+  });
+
+  test('does not overwrite an existing practice_id', () => {
+    const onInputChange = vi.fn();
+    render(
+      <MantineVisitForm
+        {...defaultProps}
+        practitioners={practitionersWithPractice}
+        formData={{ ...defaultProps.formData, practice_id: '20' }}
+        onInputChange={onInputChange}
+      />
+    );
+    selectPractitioner('1');
+    expect(onInputChange).toHaveBeenCalledTimes(1);
+    expect(onInputChange).toHaveBeenCalledWith({
+      target: { name: 'practitioner_id', value: '1' },
+    });
+  });
+
+  test('adds nothing when the selected provider has no practice', () => {
+    const onInputChange = vi.fn();
+    render(<MantineVisitForm {...defaultProps} onInputChange={onInputChange} />);
+    selectPractitioner('1');
+    expect(onInputChange).toHaveBeenCalledTimes(1);
+  });
+
+  test('adds nothing when the provider is cleared', () => {
+    const onInputChange = vi.fn();
+    render(
+      <MantineVisitForm
+        {...defaultProps}
+        practitioners={practitionersWithPractice}
+        onInputChange={onInputChange}
+      />
+    );
+    selectPractitioner('');
+    expect(onInputChange).toHaveBeenCalledTimes(1);
+    expect(onInputChange).toHaveBeenCalledWith({
+      target: { name: 'practitioner_id', value: '' },
+    });
+  });
+});

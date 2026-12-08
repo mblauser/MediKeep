@@ -53,6 +53,7 @@ const MantineVisitForm = ({
   onInputChange,
   onSubmit,
   practitioners = [],
+  practices = [],
   conditionsOptions = [],
   conditionsLoading: _conditionsLoading = false,
   editingVisit = null,
@@ -96,6 +97,12 @@ const MantineVisitForm = ({
     label: cond.diagnosis,
   }));
 
+  // Convert practices to options for the practice selector
+  const practiceOptions = (practices || []).map(practice => ({
+    value: String(practice.id),
+    label: practice.name,
+  }));
+
   // Handle form submission
   const handleSubmit = async e => {
     e.preventDefault();
@@ -136,11 +143,23 @@ const MantineVisitForm = ({
       return (
         <PractitionerSelectWithCreate
           value={formData.practitioner_id ? String(formData.practitioner_id) : null}
-          onChange={value =>
+          onChange={value => {
             onInputChange({
               target: { name: 'practitioner_id', value: value || '' },
-            })
-          }
+            });
+            // Default the practice from the selected provider — only when
+            // unset, so an explicit choice (or a saved value) is never
+            // overwritten
+            const selected = practitioners.find(p => String(p.id) === value);
+            if (value && selected?.practice_id && !formData.practice_id) {
+              onInputChange({
+                target: {
+                  name: 'practice_id',
+                  value: String(selected.practice_id),
+                },
+              });
+            }
+          }}
           practitioners={practitioners}
           label={translatedField.label}
           placeholder={translatedField.placeholder}
@@ -153,6 +172,9 @@ const MantineVisitForm = ({
     let options = translatedField.options;
     if (translatedField.dynamicOptions === 'conditions') {
       options = conditionOptions;
+    }
+    if (translatedField.dynamicOptions === 'practices') {
+      options = practiceOptions;
     }
 
     switch (translatedField.type) {
@@ -283,6 +305,7 @@ const MantineVisitForm = ({
       'date',
       'visit_time',
       'practitioner_id',
+      'practice_id',
       'visit_type',
       'priority',
       'condition_id',
@@ -472,6 +495,7 @@ MantineVisitForm.propTypes = {
   onInputChange: PropTypes.func,
   onSubmit: PropTypes.func,
   practitioners: PropTypes.array,
+  practices: PropTypes.array,
   conditionsOptions: PropTypes.array,
   conditionsLoading: PropTypes.bool,
   editingVisit: PropTypes.object,

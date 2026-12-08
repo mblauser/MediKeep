@@ -1643,6 +1643,11 @@
           "description": "Où s'est déroulée la visite",
           "placeholder": "Où a eu lieu la visite"
         },
+        "practice": {
+          "label": "Cabinet",
+          "placeholder": "Sélectionner un cabinet (facultatif)",
+          "description": "Le cabinet où a eu lieu cette visite — pré-rempli automatiquement lors de la sélection d'un professionnel"
+        },
         "priority": {
           "description": "Niveau de priorité de la visite",
           "placeholder": "Sélectionnez le niveau de priorité"

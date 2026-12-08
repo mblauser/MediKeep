@@ -10,7 +10,7 @@ import { useViewModalNavigation } from '../../hooks/useViewModalNavigation';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '../../services/api';
 import { useDateFormat } from '../../hooks/useDateFormat';
-import { usePractitioners } from '../../hooks/useGlobalData';
+import { usePractitioners, usePractices } from '../../hooks/useGlobalData';
 import { getMedicalPageConfig } from '../../utils/medicalPageConfigs';
 import { getEntityFormatters } from '../../utils/tableFormatters';
 import { PageHeader } from '../../components';
@@ -66,6 +66,7 @@ const Visits = () => {
 
   // Get practitioners data
   const { practitioners } = usePractitioners();
+  const { practices } = usePractices();
 
   // Modern data management with useMedicalData for encounters
   const {
@@ -250,6 +251,7 @@ const Visits = () => {
       notes: visit.notes || '',
       practitioner_id: visit.practitioner_id || '',
       condition_id: visit.condition_id ? visit.condition_id.toString() : '',
+      practice_id: visit.practice_id ? String(visit.practice_id) : '',
       visit_type: visit.visit_type || '',
       chief_complaint: visit.chief_complaint || '',
       diagnosis: visit.diagnosis || '',
@@ -607,6 +609,7 @@ const Visits = () => {
         onInputChange={handleInputChange}
         onSubmit={handleSubmit}
         practitioners={practitioners}
+        practices={practices}
         conditions={conditions}
         editingItem={editingVisit}
         onDocumentManagerRef={setDocumentManagerMethods}

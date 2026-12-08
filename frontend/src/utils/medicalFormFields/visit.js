@@ -44,6 +44,17 @@ export const visitFormFields = [
     dynamicOptions: 'practitioners',
   },
   {
+    name: 'practice_id',
+    type: 'select',
+    labelKey: 'medical:visits.form.fields.practice.label',
+    placeholderKey: 'medical:visits.form.fields.practice.placeholder',
+    descriptionKey: 'medical:visits.form.fields.practice.description',
+    gridColumn: 6,
+    searchable: true,
+    clearable: true,
+    dynamicOptions: 'practices',
+  },
+  {
     name: 'visit_type',
     type: 'select',
     labelKey: 'shared:labels.visitType',

@@ -1703,6 +1703,11 @@
           "description": "Wo der Besuch stattgefunden hat",
           "placeholder": "Wo der Besuch stattfand"
         },
+        "practice": {
+          "label": "Praxis",
+          "placeholder": "Praxis auswählen (optional)",
+          "description": "Die Praxis, in der dieser Besuch stattfand — wird beim Auswählen eines Arztes automatisch vorausgefüllt"
+        },
         "priority": {
           "description": "Prioritätsstufe des Besuchs",
           "placeholder": "Prioritätsstufe auswählen"

@@ -1703,6 +1703,11 @@
           "description": "Var besöket ägde rum",
           "placeholder": "Var besöket ägde rum"
         },
+        "practice": {
+          "label": "Mottagning",
+          "placeholder": "Välj mottagning (valfritt)",
+          "description": "Mottagningen där besöket ägde rum — fylls i automatiskt när en vårdgivare väljs"
+        },
         "priority": {
           "description": "Prioritetsnivå för besöket",
           "placeholder": "Välj prioritetsnivå"

@@ -1703,6 +1703,11 @@
           "description": "Dónde tuvo lugar la consulta",
           "placeholder": "Dónde ocurrió la consulta"
         },
+        "practice": {
+          "label": "Consultorio",
+          "placeholder": "Seleccionar consultorio (opcional)",
+          "description": "El consultorio donde ocurrió esta visita — se completa automáticamente al seleccionar un profesional"
+        },
         "priority": {
           "description": "Nivel de prioridad de la consulta",
           "placeholder": "Seleccione nivel de prioridad"

@@ -1703,6 +1703,11 @@
           "description": "Where the visit took place",
           "placeholder": "Where the visit occurred"
         },
+        "practice": {
+          "label": "Practice",
+          "placeholder": "Select a practice (optional)",
+          "description": "Office or practice where this visit took place — defaults from the selected provider"
+        },
         "priority": {
           "description": "Priority level of the visit",
           "placeholder": "Select priority level"

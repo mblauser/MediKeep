@@ -1698,6 +1698,11 @@
           "description": "就诊地点",
           "placeholder": "就诊发生的地点"
         },
+        "practice": {
+          "label": "诊所",
+          "placeholder": "选择诊所（可选）",
+          "description": "本次就诊发生的诊所——选择医护人员后自动填写"
+        },
         "priority": {
           "description": "就诊的优先级",
           "placeholder": "选择优先级"

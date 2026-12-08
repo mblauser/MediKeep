@@ -1705,6 +1705,11 @@
           "description": "Miejsce, gdzie odbyła się wizyta",
           "placeholder": "Gdzie odbyła się wizyta"
         },
+        "practice": {
+          "label": "Gabinet",
+          "placeholder": "Wybierz gabinet (opcjonalnie)",
+          "description": "Gabinet, w którym odbyła się ta wizyta — uzupełniany automatycznie po wybraniu lekarza"
+        },
         "priority": {
           "description": "Poziom pilności wizyty",
           "placeholder": "Wybierz poziom pilności"

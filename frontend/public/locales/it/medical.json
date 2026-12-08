@@ -1703,6 +1703,11 @@
           "description": "Dove ha avuto luogo la visita",
           "placeholder": "Dove si è svolta la visita"
         },
+        "practice": {
+          "label": "Studio",
+          "placeholder": "Seleziona studio (facoltativo)",
+          "description": "Lo studio in cui è avvenuta questa visita — compilato automaticamente alla selezione del professionista"
+        },
         "priority": {
           "description": "Livello di priorità della visita",
           "placeholder": "Seleziona il livello di priorità"

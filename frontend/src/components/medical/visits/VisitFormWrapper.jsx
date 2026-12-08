@@ -11,6 +11,7 @@ const VisitFormWrapper = ({
   onSubmit,
   editingItem,
   practitioners,
+  practices,
   conditions,
   isLoading,
   statusMessage,
@@ -55,6 +56,7 @@ const VisitFormWrapper = ({
       onInputChange={onInputChange}
       onSubmit={onSubmit}
       practitioners={practitioners}
+      practices={practices}
       conditionsOptions={conditions}
       editingVisit={editingItem}
       isLoading={isLoading}
@@ -80,6 +82,7 @@ VisitFormWrapper.propTypes = {
   onSubmit: PropTypes.func,
   editingItem: PropTypes.object,
   practitioners: PropTypes.array,
+  practices: PropTypes.array,
   conditions: PropTypes.array,
   isLoading: PropTypes.bool,
   statusMessage: PropTypes.object,

@@ -1703,6 +1703,11 @@
           "description": "Waar het bezoek plaatsvond",
           "placeholder": "Waar het bezoek plaatsvond"
         },
+        "practice": {
+          "label": "Praktijk",
+          "placeholder": "Praktijk selecteren (optioneel)",
+          "description": "De praktijk waar dit bezoek plaatsvond — wordt automatisch voor ingevuld bij het selecteren van een zorgverlener"
+        },
         "priority": {
           "description": "Prioriteitsniveau van het bezoek",
           "placeholder": "Selecteer prioriteitsniveau"
